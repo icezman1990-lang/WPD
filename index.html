@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATF Demo Miner</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:white;
+ font-family:Arial,sans-serif;padding:18px;
+}
+.app{max-width:480px;margin:auto}
+.card{
+ background:#171717;border:1px solid #594522;
+ border-radius:18px;padding:22px;margin:18px 0;
+}
+h1{color:#e9bd59}
+.gold{color:#e9bd59}
+button{
+ width:100%;padding:15px;border:0;
+ border-radius:12px;background:#d9a943;
+ font-size:16px;font-weight:bold;margin-top:12px;
+}
+.nav{
+ display:flex;justify-content:space-around;
+ background:#191919;padding:17px;
+ border-radius:15px;
+}
+#gate{
+ position:fixed;inset:0;background:#080808;
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;z-index:10;
+}
+#gate .card{width:100%;max-width:420px}
+a{color:#55b8ff}
+small{color:#bbb;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div id="gate">
+ <div class="card">
+  <h1>ATF Verification</h1>
+  <p>Please join our Telegram channel.</p>
+  <a id="channel" href="#" target="_blank">Join Channel</a>
+
+  <p><small>
+   Your Telegram ID and connection IP will be sent
+   privately to the owner bot for verification.
+  </small></p>
+
+  <label>
+   <input type="checkbox" id="consent">
+   I agree to send these details.
+  </label>
+
+  <button onclick="verifyUser()">VERIFY</button>
+  <p id="message"></p>
+ </div>
+</div>
+
+<div class="app">
+ <h1>♛ ATF MINER</h1>
+
+ <div class="card">
+  <small>DEMO • ONLINE</small>
+  <h2 class="gold">ASSETS</h2>
+  <h1>0.0000 ATF</h1>
+  <p>+0.0000 ATF</p>
+ </div>
+
+ <div class="card">
+  <h2>MINING</h2>
+  <p>Mining Demo</p>
+  <button onclick="alert('Demo mining started')">START MINING</button>
+ </div>
+
+ <div class="card">
+  <h3>ATF Dashboard</h3>
+  <p>Tasks • Miners • Friends • Profile</p>
+ </div>
+
+ <div class="nav">
+  <span>Mine</span>
+  <span>Tasks</span>
+  <span>Friends</span>
+  <span>Profile</span>
+ </div>
+</div>
+
+<script>
+const API_URL = "https://YOUR-PUBLIC-PYTHON-URL";
+const CHANNEL_URL = "https://t.me/YOUR_CHANNEL";
+
+document.getElementById("channel").href = CHANNEL_URL;
+
+async function verifyUser(){
+ const msg=document.getElementById("message");
+ const consent=document.getElementById("consent").checked;
+
+ if(!consent){
+  msg.textContent="Please agree first.";
+  return;
+ }
+
+ const tg=window.Telegram?.WebApp;
+
+ if(!tg || !tg.initData){
+  msg.textContent="Open this website from Telegram Bot.";
+  return;
+ }
+
+ msg.textContent="Checking...";
+
+ try{
+  const response=await fetch(API_URL+"/verify",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    initData:tg.initData,
+    consent:true
+   })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok || !result.ok){
+   throw new Error(result.error || "Verification failed");
+  }
+
+  document.getElementById("gate").style.display="none";
+  tg.ready();
+  tg.expand();
+
+ }catch(error){
+  msg.textContent=error.message;
+ }
+}
+</script>
+</body>
+</html>
