@@ -1,145 +1,287 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#050505">
-<title>ATF — Demo Miner</title>
-<style>
-:root{--gold:#ffce55;--gold2:#a75a08;--green:#26e9a5;--ink:#050505}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#050505;color:#fff;font-family:Arial,Helvetica,sans-serif}
-body{display:flex;justify-content:center}
-.app{width:100%;max-width:520px;min-height:100vh;position:relative;overflow:hidden;padding-bottom:86px;background:
- radial-gradient(ellipse at 50% 48%,rgba(255,185,42,.28),transparent 34%),
- radial-gradient(ellipse at 50% 15%,rgba(121,57,7,.34),transparent 42%),
- linear-gradient(180deg,#080604 0%,#160d06 42%,#080604 78%,#030303 100%)}
-.app:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.65;background:
- repeating-linear-gradient(90deg,transparent 0 8%,rgba(255,191,70,.08) 8.2%,transparent 8.7% 16%),
- radial-gradient(ellipse at 50% 54%,transparent 0 36%,rgba(255,187,48,.2) 36.3%,transparent 37%),
- repeating-radial-gradient(ellipse at 50% 90%,transparent 0 34px,rgba(255,187,48,.12) 36px,transparent 39px)}
-.app:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.3),transparent 18%,transparent 82%,rgba(0,0,0,.3))}
-.content{position:relative;z-index:1;padding:24px 18px 0}
-.topline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-h1{font-size:25px;margin:0;font-weight:800;letter-spacing:.2px}
-.pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.pill{border:1px solid rgba(255,211,104,.65);border-radius:30px;padding:7px 13px;font-size:13px;font-weight:900;letter-spacing:.7px;background:linear-gradient(90deg,#6a3907,#f9c64d);color:#201000;box-shadow:0 0 14px #a76b1744}
-.pill.online{color:#64ffc4;background:linear-gradient(90deg,#082c22,#0a5a3b);border-color:#39d69c}
-.connect{border:0;border-radius:40px;padding:17px 18px;background:#0799e8;color:white;font-size:17px;font-weight:800;box-shadow:0 7px 20px #008bd455;white-space:nowrap}
-.connect span{font-size:22px;margin-right:7px;vertical-align:-2px}
-.walletline{display:inline-flex;margin-top:13px;border:1px solid #8c6a37;border-radius:30px;padding:8px 14px;background:#090806cc;color:#eee;font-size:14px}
-.walletline b{color:#45eeb0;margin-right:5px}
-.share{position:absolute;right:20px;top:190px;width:76px;height:76px;border:3px solid #b88b38;border-radius:50%;background:radial-gradient(#29231a,#050505);box-shadow:0 0 0 4px #17110a,0 0 18px #f9c75b55;font-size:35px}
-.assets{margin:32px auto 0;text-align:center;max-width:370px}
-.crown{font-size:40px;color:var(--gold);line-height:1;text-shadow:0 0 12px #ffb62e}
-.asset-title{font-family:Georgia,serif;font-size:21px;letter-spacing:3px;color:#ffda82;margin:0 0 4px}
-.asset-value{border:3px solid #d99b2f;border-radius:48px;padding:10px 8px;background:linear-gradient(180deg,#20180d,#050505 60%,#211609);box-shadow:0 0 0 3px #5e350e,0 0 20px #e5a22e77;color:#ffe4a0;font: bold 36px Georgia,serif}
-.gain{margin:17px auto 0;max-width:330px;border:2px solid #49dba7;border-radius:28px;padding:12px 8px;background:linear-gradient(180deg,#0b4736,#031b16);box-shadow:0 0 0 3px #173e30,0 0 20px #25e3a555;color:#2cf0ae;font-size:42px;font-weight:900;text-align:center}
-.gain small{font-size:17px;color:#e8fff6}
-.coin-wrap{height:390px;display:flex;align-items:center;justify-content:center;position:relative;margin-top:4px}
-.coin{width:min(67vw,300px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;
- background:radial-gradient(circle at 36% 28%,#fff2a0 0 4%,#d79c2b 14%,#8d510c 32%,#e9b844 47%,#5b3109 63%,#f7d66d 68%,#7e4a0c 76%,#f3c65b 82%,#5c350d 100%);
- border:10px ridge #e9bd55;box-shadow:0 0 0 8px #442609,0 0 0 13px #d69c36,0 0 35px 18px #ffbe3e77,inset 0 0 28px #fff0a0}
-.coin:before{content:"";position:absolute;inset:13px;border-radius:50%;border:5px double #f8d976;box-shadow:inset 0 0 20px #4d2b08}
-.coin:after{content:"";position:absolute;inset:-24px;border-radius:50%;border:2px dashed #f3cb64;opacity:.8;animation:spin 35s linear infinite}
-.coin strong{font:900 clamp(60px,17vw,94px) Georgia,serif;letter-spacing:-5px;color:#f8d36b;-webkit-text-stroke:2px #422405;text-shadow:3px 5px 0 #160b02,0 0 12px #fff0a0;z-index:1}
-@keyframes spin{to{transform:rotate(360deg)}}
-.orb{position:absolute;width:64px;height:64px;border:3px solid #b78c3e;border-radius:50%;background:radial-gradient(#302719,#030303);box-shadow:0 0 0 4px #181108,0 0 18px #dca83e66;display:grid;place-items:center;font-size:30px}
-.orb.left{left:4px;bottom:35px}.orb.right{right:4px;top:45px}
-.energy{height:58px;max-width:340px;margin:-2px auto 16px;position:relative;border:5px solid #b66c12;border-radius:40px;background:linear-gradient(90deg,#ff9b13,#ffdf51,#d36b0b);box-shadow:0 0 0 3px #371b08,0 0 20px #ffad22}
-.energy:before{content:"⚡";position:absolute;left:-14px;top:-10px;width:65px;height:65px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#1a1107,#030303);border:4px solid #d58a23;color:#ffd34b;font-size:38px;text-shadow:0 0 12px #ffca33}
-.energy-fill{height:100%;width:100%;border-radius:30px;background:linear-gradient(90deg,#ff9c13,#fff078,#f38b12);transition:width .3s}
-.start{width:100%;padding:28px 12px;border-radius:30px;border:2px solid #5e5b68;background:linear-gradient(135deg,#282833,#171720);box-shadow:0 8px 20px #0009,inset 0 1px #ffffff22;color:#fff;font-size:26px;font-weight:900;letter-spacing:2px}
-.start.active{border-color:#d7a43e;color:#ffe08b}
-.nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:82px;display:flex;justify-content:space-around;align-items:center;background:linear-gradient(180deg,#080808ed,#020202);border-top:1px solid #5e471d;padding:5px 4px max(7px,env(safe-area-inset-bottom))}
-.nav button{background:none;border:0;color:#ddd;min-width:0;flex:1;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px}
-.nav .ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:2px solid #8b7135;background:radial-gradient(#343020,#080808);font-size:26px;box-shadow:0 0 10px #f5c64b33}
-.nav button.selected{color:#ffdf82}.nav button.selected .ico{border-color:#f5d16b;box-shadow:0 0 14px #f5c64b77}
-.toast{position:fixed;z-index:10;left:50%;bottom:100px;transform:translateX(-50%);background:#242016;border:1px solid #d4a94d;border-radius:14px;padding:12px 16px;display:none;max-width:90%;text-align:center;font-size:14px}
-@media(min-width:520px){.app{min-height:100vh}.nav{position:absolute}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WPD Mini App</title>
+  <style>
+    :root {
+      --bg: #090806;
+      --card: rgba(24, 19, 10, 0.92);
+      --gold: #f5c451;
+      --gold-dark: #9c6b19;
+      --text: #fff7e2;
+      --muted: #b9a882;
+      --green: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #3b2709, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 78px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-bottom: 1px solid rgba(245,196,81,0.25);
+      background: rgba(0,0,0,0.65); position: sticky; top: 0; z-index: 10;
+    }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px;
+      border: 1px solid rgba(245,196,81,0.5); background: rgba(245,196,81,0.12);
+    }
+    .btn-blue {
+      background: #1d9bf0; color: #fff; border: 0; border-radius: 999px;
+      padding: 7px 14px; font-weight: 600; cursor: pointer;
+    }
+    .wrap { max-width: 460px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border: 1px solid rgba(245,196,81,0.45);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 0 20px rgba(245,196,81,0.08);
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .assets { text-align: center; font-size: 28px; font-weight: 800; color: var(--gold); margin: 6px 0; }
+    .coin-wrap { display: flex; justify-content: center; margin: 18px 0; }
+    .coin {
+      width: 190px; height: 190px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe699, #c98a1e 60%, #5c3906);
+      border: 6px solid var(--gold); display: flex; align-items: center; justify-content: center;
+      font-size: 36px; font-weight: 900; color: #241602; cursor: pointer;
+      box-shadow: 0 0 36px rgba(245,196,81,0.35); user-select: none;
+    }
+    .coin:active { transform: scale(0.96); }
+    .btn-gold {
+      background: linear-gradient(180deg, #ffd466, #c98a1e);
+      color: #1b1203; border: 0; border-radius: 999px;
+      padding: 8px 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn-green {
+      background: var(--green); color: #fff; border: 0; border-radius: 999px;
+      padding: 8px 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn-start {
+      width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--gold);
+      background: #171923; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #0b0906; border-top: 1px solid rgba(245,196,81,0.3);
+      padding: 8px 4px; z-index: 20;
+    }
+    .nav button {
+      background: none; border: 0; color: var(--muted); font-size: 12px;
+      cursor: pointer; padding: 4px;
+    }
+    .nav button.active { color: var(--gold); font-weight: 700; }
+    .bar { height: 12px; border-radius: 999px; background: #241b0c; overflow: hidden; margin: 10px 0; }
+    .bar > div { height: 100%; width: 70%; background: linear-gradient(90deg, #b47b16, #ffe082); }
+  </style>
 </head>
 <body>
-<div class="app">
-
- <section id="verify-gate" style="position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#4b2b0d,#080604 68%);">
-  <div style="width:100%;max-width:390px;text-align:center;border:1px solid #b88b38;border-radius:24px;padding:25px 19px;background:#0c0906;box-shadow:0 0 30px #d89d3444">
-   <div style="font-size:38px;color:#ffcf63">♛</div>
-   <h2 style="color:#ffda82;margin:8px 0">ATF VERIFICATION</h2>
-   <p style="color:#ddd;font-size:14px;line-height:1.5">Join our official Telegram channel, then verify to open the ATF dashboard.</p>
-   <button id="join-channel" style="width:100%;padding:15px;border:0;border-radius:14px;background:#229ed9;color:white;font-weight:800;margin:9px 0">JOIN CHANNEL</button>
-   <label style="display:flex;gap:9px;text-align:left;color:#c9c0b2;font-size:11px;line-height:1.45;margin:12px 0">
-    <input id="consent" type="checkbox" style="accent-color:#d6a63b;flex-shrink:0">
-    I
-   </label>
-   <button id="verify-btn" style="width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(90deg,#9c641a,#f3ca62);color:#1b1004;font-weight:900">✓ VERIFY</button>
-   <p id="verify-msg" style="color:#ffd77b;font-size:12px;min-height:18px;margin:12px 0 0"></p>
+  <div class="topbar">
+    <div>
+      <strong>WPD</strong>
+      <span class="pill" id="modeBadge">DEMO</span>
+    </div>
+    <button class="btn-blue" id="walletBtn" onclick="connectWallet()">Connect Wallet</button>
   </div>
- </section>
- <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
- <main class="content">
-  <div class="topline"><h1>Бананы</h1><button class="connect" id="connect"><span>♧</span>Connect Wallet</button></div>
-  <div class="pills"><span class="pill">♛ &nbsp; DEMO</span><span class="pill online">● ONLINE</span></div>
-  <div class="walletline"><b>DEMO</b> · Connect wallet &nbsp;›</div>
-  <button class="share" aria-label="Share" id="share">➦</button>
-  <section class="assets">
-   <div class="crown">♛</div><div class="asset-title">ASSETS</div>
-   <div class="asset-value"><span id="balance">0.0000</span> | ATF</div>
-   <div class="gain">↗ +<span id="earned">0.0000</span> <small>ATF</small></div>
-  </section>
-  <section class="coin-wrap">
-   <div class="orb left" id="gift">♧</div><div class="orb right" id="trophy">♛</div>
-   <div class="coin"><strong>ATF</strong></div>
-  </section>
-  <div class="energy"><div class="energy-fill" id="energy"></div></div>
-  <button class="start" id="start">START</button>
- </main>
- <nav class="nav">
-  <button class="selected" data-tab="Mine"><span class="ico">⚒</span>Mine</button>
-  <button data-tab="Tasks"><span class="ico">▣</span>Tasks</button>
-  <button data-tab="Miners"><span class="ico">⚡</span>Miners</button>
-  <button data-tab="Friends"><span class="ico">●●</span>Friends</button>
-  <button data-tab="Profile"><span class="ico">●</span>Profile</button>
- </nav>
- <div class="toast" id="toast"></div>
-</div>
-<script>
-const API_URL = "https://deferral-pension-amiable.ngrok-free.dev";
-const CHANNEL_URL = "https://t.me/tgbot_2774";
-let mining=false, amount=0, energy=100, tick=null, verified=false;
-const $=id=>document.getElementById(id);
-const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();}
-function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display='none',2300)}
-$('join-channel').onclick=()=>{window.open(CHANNEL_URL,'_blank')};
-$('verify-btn').onclick=async()=>{
- const msg=$('verify-msg');
- if(!$('consent').checked){msg.textContent='Please agree to the privacy notice first.';return}
- if(!tg || !tg.initData){msg.textContent='Open this page from the Telegram bot menu.';return}
- msg.textContent='Checking channel membership…';
- try{
-  const r=await fetch(API_URL.replace(/\/$/, '') + '/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init_data:tg.initData, consent:true})});
-  const data=await r.json();
-  if(!r.ok || !data.ok){msg.textContent=data.error || 'Verification failed.';return}
-  verified=true;$('verify-gate').style.display='none';toast('Verification successful.');
- }catch(e){msg.textContent='Connection error: '+(e && e.message ? e.message : 'Please check API URL and backend.')}
-};
-$('connect').onclick=()=>toast('Demo mode: wallet connection is not enabled.');
-$('share').onclick=()=>{if(navigator.share)navigator.share({title:'ATF Demo Miner',url:location.href}).catch(()=>{});else toast('Copy this page URL to share it.')};
-$('gift').onclick=()=>toast('Rewards feature — demo preview');
-$('trophy').onclick=()=>toast('Achievements feature — demo preview');
-$('start').onclick=()=>{
- if(!verified){toast('Please verify first.');return}
- mining=!mining;$('start').textContent=mining?'MINING…':'START';$('start').classList.toggle('active',mining);
- if(mining){tick=setInterval(()=>{if(energy<=0){mining=false;clearInterval(tick);$('start').textContent='START';$('start').classList.remove('active');toast('Energy used up.');return}
- amount+=0.0001;energy=Math.max(0,energy-1);$('balance').textContent=amount.toFixed(4);$('earned').textContent=amount.toFixed(4);$('energy').style.width=energy+'%';},1000)}
- else clearInterval(tick);
-};
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
- if(!verified){toast('Please verify first.');return}
- document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
- const tab=b.dataset.tab;if(tab!=='Mine')toast(tab+' page is not included in this first screen.');
-});
-</script>
-</body></html>
+  <div class="wrap">
+    <!-- MINE -->
+    <section class="page active" id="page-mine">
+      <div class="card">
+        <div class="muted">ASSETS</div>
+        <div class="assets" id="assetVal">0.0000 WPD</div>
+        <div class="row">
+          <span class="pill" id="rateVal">+0.0000 WPD</span>
+          <span class="muted" id="walletAddr">Not connected</span>
+        </div>
+      </div>
+
+      <div class="coin-wrap">
+        <div class="coin" onclick="tapMine()">WPD</div>
+      </div>
+
+      <div class="bar"><div id="energyBar"></div></div>
+      <button class="btn-start" id="startBtn" onclick="toggleMining()">START</button>
+    </section>
+
+    <!-- TASKS -->
+    <section class="page" id="page-tasks">
+      <div class="card">
+        <h3 style="margin:0 0 4px;">Earn Rewards</h3>
+        <div class="muted">Rewards go directly to Pool Wallet</div>
+      </div>
+      <div class="card row">
+        <div><div>Follow Channel</div><div class="muted">+5 WPD</div></div>
+        <button class="btn-gold" onclick="claimTask(5, this)">Go</button>
+      </div>
+      <div class="card row">
+        <div><div>Share Post</div><div class="muted">+1 WPD</div></div>
+        <button class="btn-green" onclick="claimTask(1, this)">Claim</button>
+      </div>
+    </section>
+
+    <!-- MINERS -->
+    <section class="page" id="page-miners">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Miner Store</h3>
+        <div class="muted">Level 1 - Peak 1 | Speed: <span id="speedVal">0.20 TH/s</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <strong>Lvl 1</strong>
+          <div class="assets" style="font-size:20px;">0$</div>
+          <div class="muted">0.20 TH/s</div>
+          <button class="btn-green" style="width:100%;margin-top:8px;" onclick="selectMiner(1, 0.20)">ACTIVE</button>
+        </div>
+        <div class="card">
+          <strong>Lvl 2</strong>
+          <div class="assets" style="font-size:20px;">0.102$</div>
+          <div class="muted">0.40 TH/s</div>
+          <button class="btn-gold" style="width:100%;margin-top:8px;" onclick="selectMiner(2, 0.40)">Upgrade</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRIENDS -->
+    <section class="page" id="page-friends">
+      <div class="card">
+        <h3 style="margin:0 0 4px;">Friends</h3>
+        <div class="muted">Invite friends to boost mining speed</div>
+      </div>
+      <div class="card row">
+        <div><div class="muted">Referral Code</div><strong id="refCode">WPD-039989832</strong></div>
+        <button class="btn-gold" onclick="copyRef()">Copy</button>
+      </div>
+      <div class="card row">
+        <div><div class="muted">Team Wallet</div><strong id="teamVal">0 WPD</strong></div>
+        <button class="btn-gold" onclick="claimTeam()">Claim</button>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="page" id="page-profile">
+      <div class="card"><strong>WPD ID</strong><div class="muted">039989832</div></div>
+      <div class="card row">
+        <div><strong>Pool Wallet</strong><div class="muted">Withdrawable balance</div></div>
+        <strong id="poolVal">0.0000 WPD</strong>
+      </div>
+      <div class="card row">
+        <div><strong>Withdraw</strong><div class="muted">Transfer Pool to Wallet</div></div>
+        <button class="btn-gold" onclick="withdrawPool()">Withdraw</button>
+      </div>
+      <div class="card">
+        <strong>History</strong>
+        <div class="muted" id="historyBox">No withdrawals yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <button class="active" onclick="openTab('mine', this)">Mine</button>
+    <button onclick="openTab('tasks', this)">Tasks</button>
+    <button onclick="openTab('miners', this)">Miners</button>
+    <button onclick="openTab('friends', this)">Friends</button>
+    <button onclick="openTab('profile', this)">Profile</button>
+  </nav>
+
+  <script>
+    let state = {
+      assets: 0,
+      pool: 0,
+      team: 0,
+      rate: 0.0005,
+      energy: 100,
+      mining: false,
+      wallet: null,
+      history: []
+    };
+
+    function render() {
+      document.getElementById("assetVal").textContent = state.assets.toFixed(4) + " WPD";
+      document.getElementById("poolVal").textContent = state.pool.toFixed(4) + " WPD";
+      document.getElementById("teamVal").textContent = state.team + " WPD";
+      document.getElementById("rateVal").textContent = "+" + state.rate.toFixed(4) + " WPD";
+      document.getElementById("energyBar").style.width = state.energy + "%";
+      document.getElementById("startBtn").textContent = state.mining ? "STOP" : "START";
+      document.getElementById("walletAddr").textContent = state.wallet || "Not connected";
+      document.getElementById("modeBadge").textContent = state.wallet ? "ONLINE" : "DEMO";
+      document.getElementById("historyBox").textContent =
+        state.history.length ? state.history.join(" | ") : "No withdrawals yet.";
+    }
+
+    function openTab(name, btn) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + name).classList.add("active");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function connectWallet() {
+      state.wallet = "EQD...WPD9";
+      render();
+    }
+
+    function tapMine() {
+      if (state.energy <= 0) return;
+      state.assets += 0.001;
+      state.energy = Math.max(0, state.energy - 1);
+      render();
+    }
+
+    function toggleMining() {
+      state.mining = !state.mining;
+      render();
+    }
+
+    function claimTask(amount, btn) {
+      state.pool += amount;
+      btn.textContent = "Claimed";
+      btn.disabled = true;
+      render();
+    }
+
+    function selectMiner(lvl, speed) {
+      state.rate = lvl === 2 ? 0.002 : 0.0005;
+      document.getElementById("speedVal").textContent = speed.toFixed(2) + " TH/s";
+      render();
+    }
+
+    function copyRef() {
+      navigator.clipboard?.writeText(document.getElementById("refCode").textContent);
+      alert("Referral code copied");
+    }
+
+    function claimTeam() {
+      state.pool += state.team;
+      state.team = 0;
+      render();
+    }
+
+    function withdrawPool() {
+      if (state.pool <= 0) return alert("Pool balance is 0");
+      state.history.unshift("Withdraw " + state.pool.toFixed(4) + " WPD");
+      state.pool = 0;
+      render();
+    }
+
+    setInterval(() => {
+      if (state.mining) {
+        state.assets += state.rate;
+        state.pool += state.rate * 0.5;
+        render();
+      }
+    }, 2000);
+
+    render();
+  </script>
+</body>
+</html>
